@@ -14,7 +14,23 @@
 
   // ── 상태 (이 브라우저에만 저장) ──
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  // ?preview: 미리보기 그림용 예시(저장하지 않고 연동도 안 함)
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  function sample() {
+    const ex = [['AP 통계학 I', 72], ['세포생물학의 이해', 88], ['AP 미시경제', 64], ['고전문학의 감상과 비평', 91], ['미적분II', 79]];
+    const S0 = { my: [], sel: null, cs: {}, imp: [] };
+    ex.forEach(([n, mid]) => {
+      const c = courses.find((x) => x.n === n);
+      if (!c) return;
+      const id = C.courseId(c);
+      S0.my.push(id);
+      S0.cs[id] = { mid, full: true, items: null, target: 80 };
+    });
+    S0.sel = S0.my[0] || null;
+    return S0;
+  }
   function load() {
+    if (PREVIEW) return sample();
     const s = read(KEY);
     if (s && Array.isArray(s.my)) return { my: s.my, sel: s.sel || null, cs: s.cs || {}, imp: Array.isArray(s.imp) ? s.imp : [] };
     return { my: [], sel: null, cs: {}, imp: [] };
@@ -24,6 +40,7 @@
   if (!S.my.includes(S.sel)) S.sel = null;
 
   function save() {
+    if (PREVIEW) return;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 무시 */ }
   }
 
@@ -32,7 +49,7 @@
   const TERM = { y: TM[0], s: TM[1] };
   const SRC = { grad: read('grad-credits/v1'), tt: read('timetable_app_state_v1'), exam: read('final-exam-2026-2/v1') };
   const FROM = { grad: '졸업 학점', tt: '시간표 생성기', exam: '기말고사 시간표' };
-  const LINK = C.gather(courses, SRC, TERM);
+  const LINK = PREVIEW ? { ids: [], from: '' } : C.gather(courses, SRC, TERM);
   const GRADE = (() => {
     const gs = ((SRC.grad && SRC.grad.rows) || []).filter((r) => +r.y === TERM.y && +r.s === TERM.s).map((r) => +r.g);
     if (gs.length) return gs.sort((a, b) => gs.filter((x) => x === b).length - gs.filter((x) => x === a).length)[0];
