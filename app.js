@@ -44,11 +44,11 @@
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 무시 */ }
   }
 
-  // ── 다른 KMLA 도구와 연동: 졸업 학점(수강신청 현황), 시간표 생성기, 기말고사 시간표 ──
+  // ── 다른 KMLA 도구와 연동: 졸업 학점(수강신청 현황), 시간표 생성기, 정기고사 시험표 ──
   const TM = (D.term.match(/(\d{4})학년도\s*(\d)학기/) || []).slice(1).map(Number);
   const TERM = { y: TM[0], s: TM[1] };
   const SRC = { grad: read('grad-credits/v1'), tt: read('timetable_app_state_v1'), exam: read('exam-timetable/v1') || read('final-exam-2026-2/v1') };
-  const FROM = { grad: '졸업 학점', tt: '시간표 생성기', exam: '기말고사 시간표' };
+  const FROM = { grad: '졸업 학점', tt: '시간표 생성기', exam: '정기고사 시험표' };
   const LINK = PREVIEW ? { ids: [], from: '' } : C.gather(courses, SRC, TERM);
   const GRADE = (() => {
     const gs = ((SRC.grad && SRC.grad.rows) || []).filter((r) => +r.y === TERM.y && +r.s === TERM.s).map((r) => +r.g);
@@ -57,7 +57,7 @@
     return SRC.tt && SRC.tt.profile ? +SRC.tt.profile.grade : 0;
   })();
 
-  // 기말고사 시간표(../exam-timetable/data.js)가 있으면 시험 날짜와 교시
+  // 정기고사 시험표(../exam-timetable/data.js)가 있으면 시험 날짜와 교시
   const EXAMS = window.EXAM_DATA && Array.isArray(window.EXAM_DATA.exams) ? window.EXAM_DATA.exams : null;
   const examCache = new Map();
   function exam(c) {
