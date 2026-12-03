@@ -84,7 +84,81 @@
     return { ...out, state: 'need', need: ceil1(need) };
   }
 
-  const api = { chosung, search, courseId, calc, itemScores, fmt, clamp };
+  // ── 다른 KMLA 도구와 연동 (같은 출처라 localStorage를 같이 읽는다) ──
+  // 과목 이름 맞추기: 전각/로마 숫자(Ⅰ→i)를 풀고 공백, 기호를 지운다. (2015), (2022) 표시는 없이도 한 번 더.
+  const nkey = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  const bare = (k) => k.replace(/2015|2022/g, '');
+
+  function index(courses) {
+    const byKey = new Map();
+    const byBare = new Map();
+    const put = (m, k, c) => { if (!m.has(k)) m.set(k, []); m.get(k).push(c); };
+    for (const c of courses) {
+      const k = nkey(c.n);
+      put(byKey, k, c);
+      put(byBare, bare(k), c);
+    }
+    return (name) => {
+      const k = nkey(name);
+      return byKey.get(k) || byBare.get(bare(k)) || [];
+    };
+  }
+
+  // src = { grad: 'grad-credits/v1', tt: 'timetable_app_state_v1', exam: 'final-exam-2026-2/v1' } (없으면 null)
+  // term = { y, s }. 돌려주는 값: { ids: [courseId], from: 'grad' | 'tt' | 'exam' | '' }
+  // 졸업 학점의 이번 학기 수강신청 현황이 있으면 그것만 쓰고(시간표는 같은 이름의 반을 고를 때만),
+  // 없으면 시간표 생성기에 넣은 과목, 그것도 없으면 기말고사 시간표에서 고른 과목.
+  function gather(courses, src, term) {
+    const find = index(courses);
+    const tt = (src.tt && Array.isArray(src.tt.addedCourses) ? src.tt.addedCourses : [])
+      .filter((x) => x && x.subject)
+      .map((x) => ({ name: x.subject, k: bare(nkey(x.subject)), t: nkey(x.teacher) }));
+    const pick = (name, block) => {
+      const list = find(name);
+      if (list.length <= 1) return list[0];
+      const k = bare(nkey(name));
+      const ts = tt.filter((x) => x.k === k).map((x) => x.t);
+      let l = list.filter((c) => ts.includes(nkey(c.t)));
+      if (!l.length) l = list;
+      const bs = String(block || '').toUpperCase().split(/[\s,]+/).filter(Boolean);
+      return l.find((c) => c.b.split(',').some((b) => bs.includes(b))) || l[0];
+    };
+    const ids = [];
+    const add = (c) => { if (c && !ids.includes(courseId(c))) ids.push(courseId(c)); };
+
+    const rows = (src.grad && Array.isArray(src.grad.rows) ? src.grad.rows : [])
+      .filter((r) => +r.y === term.y && +r.s === term.s && r.grp && r.grp !== 'CA');
+    if (rows.length) {
+      rows.forEach((r) => add(pick(r.n, r.b)));
+      return { ids, from: 'grad' };
+    }
+    if (tt.length) {
+      tt.forEach((x) => add(pick(x.name)));
+      if (ids.length) return { ids, from: 'tt' };
+    }
+    const ex = src.exam;
+    const keys = ex && ex.picks ? ex.picks[ex.grade] || [] : [];
+    if (keys.length) {
+      const names = new Map(courses.map((c) => [nkey(c.n), c.n]));
+      keys.forEach((k) => {
+        const name = names.get(k) || [...names.entries()].find(([kk]) => bare(kk) === bare(k))?.[1];
+        if (name) add(pick(name));
+      });
+      if (ids.length) return { ids, from: 'exam' };
+    }
+    return { ids: [], from: '' };
+  }
+
+  // 기말고사 시간표 데이터(EXAM_DATA)에서 이 수업의 시험. 학년이 주어지면 그 학년 것을 먼저.
+  function examFor(exams, c, grade) {
+    if (!exams || !c) return null;
+    const k = nkey(c.n);
+    const list = exams.filter((e) => e.k === k);
+    const hit = list.length ? list : exams.filter((e) => bare(e.k) === bare(k));
+    return hit.find((e) => e.g === grade) || hit[0] || null;
+  }
+
+  const api = { chosung, search, courseId, calc, itemScores, fmt, clamp, nkey, gather, examFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -92,4 +92,48 @@ t('fmt', () => {
   assert.strictEqual(C.fmt(0.1 + 0.2), '0.3');
 });
 
+const TERM = { y: 2026, s: 2 };
+const cid = (name, t, b) => C.courseId(courses.find((c) => c.n === name && (!t || c.t === t) && (!b || c.b === b)));
+
+t('연동: 졸업 학점 이번 학기만, CA 빼고, Ⅰ/(2015) 이름 맞춤, 블록으로 반 고르기', () => {
+  const grad = { rows: [
+    { y: 2026, s: 2, n: 'AP 통계학 Ⅰ', b: 'K', grp: '수학' },
+    { y: 2026, s: 2, n: '세포생물학의 이해', b: '', grp: '과학' },
+    { y: 2026, s: 2, n: '진로와 직업', b: 'P', grp: '기타' },
+    { y: 2026, s: 2, n: '동아리', b: '', grp: 'CA' },
+    { y: 2026, s: 1, n: '영어 토론 I', b: 'D3', grp: '영어' },
+    { y: 2026, s: 2, n: '강의계획서에없는과목', b: '', grp: '기타' },
+  ] };
+  const r = C.gather(courses, { grad, tt: null, exam: null }, TERM);
+  assert.strictEqual(r.from, 'grad');
+  assert.deepStrictEqual(r.ids, [cid('AP 통계학 I', '김도영', 'K'), cid('세포생물학의 이해'), cid('진로와 직업 (2015)', '김민주')]);
+});
+
+t('연동: 시간표 생성기의 선생님으로 같은 이름의 반 고르기', () => {
+  const grad = { rows: [{ y: 2026, s: 2, n: '미술 이론', b: 'K', grp: '예술' }] };
+  const tt = { addedCourses: [{ subject: '미술 이론', teacher: '홍주희' }] };
+  assert.deepStrictEqual(C.gather(courses, { grad, tt, exam: null }, TERM).ids, [cid('미술 이론', '홍주희')]);
+  // 졸업 학점이 없으면 시간표 과목을 그대로
+  const r = C.gather(courses, { grad: null, tt: { addedCourses: [...tt.addedCourses, { subject: '', teacher: '-' }, { subject: 'AP 통계학 I', teacher: '김도영' }] }, exam: null }, TERM);
+  assert.strictEqual(r.from, 'tt');
+  assert.strictEqual(r.ids.length, 2);
+});
+
+t('연동: 기말고사 시간표에서 고른 과목, 아무것도 없으면 빈 값', () => {
+  const exam = { grade: 2, picks: { 1: [], 2: ['ap통계학i', '세포생물학의이해', '없는과목'] } };
+  const r = C.gather(courses, { grad: { rows: [] }, tt: { addedCourses: [] }, exam }, TERM);
+  assert.strictEqual(r.from, 'exam');
+  assert.strictEqual(r.ids.length, 2);
+  assert.deepStrictEqual(C.gather(courses, { grad: null, tt: null, exam: null }, TERM), { ids: [], from: '' });
+});
+
+t('연동: 기말고사 시간표의 시험 찾기', () => {
+  const exams = [{ g: 1, k: 'ap통계학i', d: '2026-12-11', p: 4 }, { g: 2, k: 'ap통계학i', d: '2026-12-12', p: 1 }, { g: 2, k: '진로와직업2015', d: '2026-12-14', p: 2 }];
+  const stat = courses.find((c) => c.n === 'AP 통계학 I');
+  assert.strictEqual(C.examFor(exams, stat, 2).d, '2026-12-12');
+  assert.strictEqual(C.examFor(exams, stat).g, 1);
+  assert.strictEqual(C.examFor(exams, { n: '진로와 직업' }).p, 2);
+  assert.strictEqual(C.examFor(null, stat), null);
+});
+
 console.log(`ok ${n}`);

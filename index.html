@@ -4,43 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>기말 점수 계산기</title>
-  <meta name="description" content="원점수 80을 넘기려면 기말고사에서 몇 점이 필요한지 계산">
-  <meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='13' width='26' height='6' rx='3' fill='%23D9D6CF'/%3E%3Crect x='3' y='13' width='17' height='6' rx='3' fill='%23C2643A'/%3E%3Cpath d='M24 8v16' stroke='%232F3437' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+  <meta name="description" content="원점수 80을 넘기려면 기말고사에서 몇 점이 필요한지 계산. 졸업 학점, 시간표 생성기에 올린 과목을 그대로 가져옴">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Crect x='6' y='14' width='20' height='4' rx='1' fill='%23555'/%3E%3Crect x='6' y='14' width='13' height='4' rx='1' fill='%23fff'/%3E%3Cpath d='M22 9v14' stroke='%23d33a2c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-  <div class="app">
-    <aside class="side">
-      <header class="top">
-        <h1>기말 점수 계산기</h1>
-        <span class="term" id="term"></span>
-      </header>
+  <div class="wrap">
+    <header class="masthead">
+      <p class="eyebrow">KMLA <span id="term"></span></p>
+      <h1>기말 <span>점수 계산기</span></h1>
+    </header>
 
-      <form class="find" id="find" role="search" autocomplete="off">
-        <input id="q" type="search" placeholder="수업 검색" aria-label="수업 검색" enterkeyhint="search">
-        <button type="button" id="qClear" hidden>취소</button>
-      </form>
+    <div class="app">
+      <aside class="side">
+        <form class="find" id="find" role="search" autocomplete="off">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+          <input id="q" type="search" placeholder="수업 검색" aria-label="수업 검색" enterkeyhint="search">
+          <button type="button" id="qClear" hidden>취소</button>
+        </form>
 
-      <ul class="list" id="results" hidden></ul>
+        <ul class="list" id="results" hidden></ul>
 
-      <div id="mineWrap">
-        <div class="label" id="mineLabel" hidden>내 수업</div>
-        <ul class="list" id="mine"></ul>
-        <p class="empty" id="empty" hidden>검색해서 내 수업을 추가하세요</p>
-      </div>
-    </aside>
+        <div id="mineWrap">
+          <div class="label" id="mineLabel" hidden>
+            <span>내 수업 <b id="mineCount"></b></span>
+            <button type="button" id="pull" hidden></button>
+          </div>
+          <ul class="list" id="mine"></ul>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </aside>
 
-    <main class="detail" id="detail" aria-live="polite"></main>
+      <main class="detail" id="detail" aria-live="polite"></main>
+    </div>
+
+    <footer>
+      <span>비공식 재학생 페이지</span>
+      <a href="../kmla/">KMLA 도구함</a>
+    </footer>
   </div>
 
+  <div class="toast" id="toast" role="status" hidden></div>
+
   <script src="data.js?v=1"></script>
-  <script src="core.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="../final-exam-2026-2/data.js?v=2"></script>
+  <script src="core.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
