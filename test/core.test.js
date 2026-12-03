@@ -111,10 +111,10 @@ t('연동: 졸업 학점 이번 학기만, CA 빼고, Ⅰ/(2015) 이름 맞춤, 
 
 t('연동: 시간표 생성기의 선생님으로 같은 이름의 반 고르기', () => {
   const grad = { rows: [{ y: 2026, s: 2, n: '미술 이론', b: 'K', grp: '예술' }] };
-  const tt = { addedCourses: [{ subject: '미술 이론', teacher: '홍주희' }] };
+  const tt = { addedCourses: [{ label: '미술 이론', subject: 'Art', teacher: '홍주희' }] };
   assert.deepStrictEqual(C.gather(courses, { grad, tt, exam: null }, TERM).ids, [cid('미술 이론', '홍주희')]);
   // 졸업 학점이 없으면 시간표 과목을 그대로
-  const r = C.gather(courses, { grad: null, tt: { addedCourses: [...tt.addedCourses, { subject: '', teacher: '-' }, { subject: 'AP 통계학 I', teacher: '김도영' }] }, exam: null }, TERM);
+  const r = C.gather(courses, { grad: null, tt: { addedCourses: [...tt.addedCourses, { label: '', subject: '', teacher: '-' }, { label: 'AP 통계학 I', subject: 'Math', teacher: '김도영' }] }, exam: null }, TERM);
   assert.strictEqual(r.from, 'tt');
   assert.strictEqual(r.ids.length, 2);
 });

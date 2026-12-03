@@ -111,8 +111,9 @@
   function gather(courses, src, term) {
     const find = index(courses);
     const tt = (src.tt && Array.isArray(src.tt.addedCourses) ? src.tt.addedCourses : [])
-      .filter((x) => x && x.subject)
-      .map((x) => ({ name: x.subject, k: bare(nkey(x.subject)), t: nkey(x.teacher) }));
+      .map((x) => (x && (x.label || x.subject) ? { name: x.label || x.subject, t: nkey(x.teacher) } : null)) // 과목명은 label(subject는 교과 분류)
+      .filter(Boolean)
+      .map((x) => Object.assign(x, { k: bare(nkey(x.name)) }));
     const pick = (name, block) => {
       const list = find(name);
       if (list.length <= 1) return list[0];

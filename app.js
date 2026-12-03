@@ -54,6 +54,8 @@
     const gs = ((SRC.grad && SRC.grad.rows) || []).filter((r) => +r.y === TERM.y && +r.s === TERM.s).map((r) => +r.g);
     if (gs.length) return gs.sort((a, b) => gs.filter((x) => x === b).length - gs.filter((x) => x === a).length)[0];
     if (SRC.exam && SRC.exam.grade) return +SRC.exam.grade;
+    const P = read('kmla-profile/v1');
+    if (P && P.grade) return +P.grade;
     return SRC.tt && SRC.tt.profile ? +SRC.tt.profile.grade : 0;
   })();
 
