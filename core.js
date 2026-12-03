@@ -104,7 +104,7 @@
     };
   }
 
-  // src = { grad: 'grad-credits/v1', tt: 'timetable_app_state_v1', exam: 'final-exam-2026-2/v1' } (없으면 null)
+  // src = { grad: 'grad-credits/v1', tt: 'timetable_app_state_v1', exam: 'exam-timetable/v1' } (없으면 null)
   // term = { y, s }. 돌려주는 값: { ids: [courseId], from: 'grad' | 'tt' | 'exam' | '' }
   // 졸업 학점의 이번 학기 수강신청 현황이 있으면 그것만 쓰고(시간표는 같은 이름의 반을 고를 때만),
   // 없으면 시간표 생성기에 넣은 과목, 그것도 없으면 기말고사 시간표에서 고른 과목.

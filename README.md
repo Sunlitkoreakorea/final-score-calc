@@ -18,7 +18,7 @@
 |---|---|---|
 | [졸업 학점](https://sunlitkoreakorea.github.io/grad-credits/) | `grad-credits/v1` | 이번 학기 수강신청 현황(CA 제외), 모듈로 반 고르기 |
 | [시간표 생성기](https://sunlitkoreakorea.github.io/kmla-timetable/) | `timetable_app_state_v1` | 넣은 과목과 선생님 (졸업 학점이 없을 때, 또는 같은 이름의 반 고르기) |
-| [기말고사 시간표](https://sunlitkoreakorea.github.io/final-exam-2026-2/) | `final-exam-2026-2/v1`, `data.js` | 고른 과목(위 둘이 없을 때), 시험 날짜와 교시 |
+| [기말고사 시간표](https://sunlitkoreakorea.github.io/exam-timetable/) | `exam-timetable/v1`, `data.js` | 고른 과목(위 둘이 없을 때), 시험 날짜와 교시 |
 
 처음 열 때와 가져오는 곳의 과목이 바뀌었을 때 새로 생긴 과목만 넣는다. 직접 뺀 과목은 다시 넣지 않고, 목록 위 버튼으로 다시 가져올 수 있다. 이름 맞추기와 반 고르기는 `core.js`의 `gather`, 시험 찾기는 `examFor`.
 
@@ -32,7 +32,7 @@ python tools/build_data.py "C:/Users/user/Downloads/courses_2026_2(3).xls"
 
 `data.js`가 다시 만들어진다. 동아리(Non-credit) 강좌는 빠지고, 공동강의교사 칸의 이메일은 지워진다.
 배포한 뒤 `data.js` 를 바꾸면 index.html 의 `data.js?v=N` 숫자도 올릴 것 (Pages 캐시 10분).
-새 학기가 되면 시험 날짜를 읽는 `../final-exam-2026-2/data.js` 주소도 그 학기 시험표로 바꾼다.
+새 학기가 되면 시험 날짜를 읽는 `../exam-timetable/data.js` 주소도 그 학기 시험표로 바꾼다.
 
 ## 확인
 
